@@ -9,14 +9,31 @@
 defined( 'ABSPATH' ) || die();
 
 function leafext_render_sgpx( $output, $block ) {
-	if ( isset( $block['blockName'] ) && 'wp-gpx-maps/map' === $block['blockName'] ) {
-		if ( is_singular() || is_archive() || is_home() || is_front_page() ) {
-			$output = leafext_sgpx_form( $output );
+	if ( leafext_plugin_active( 'wp-gpx-maps' ) && isset( $block['blockName'] ) && 'wp-gpx-maps/map' === $block['blockName'] ) {
+		$registry = WP_Block_Type_Registry::get_instance();
+		if ( $registry->get_registered( 'wp-gpx-maps/map' ) ) {
+			if ( is_singular() || is_archive() || is_home() || is_front_page() ) {
+				$output = leafext_sgpx_form( $output );
+			}
 		}
 	}
 	return $output;
 }
 add_filter( 'render_block', 'leafext_render_sgpx', 10, 2 );
+
+function leafext_pre_render_sgpx( $block_content, $block ) {
+	if ( isset( $block['blockName'] ) && 'wp-gpx-maps/map' === $block['blockName'] ) {
+		global $leafext_cookie_mapid;
+		if ( ! isset( $leafext_cookie_mapid ) ) {
+			$leafext_cookie_mapid = 1;
+		} else {
+			++$leafext_cookie_mapid;
+		}
+	}
+	return $block_content;
+}
+add_filter( 'pre_render_block', 'leafext_pre_render_sgpx', 10, 2 );
+
 
 function leafext_sgpx_form( $output ) {
 	global $leafext_cookie_mapid;
@@ -61,23 +78,23 @@ function leafext_sgpx_form( $output ) {
 		}
 	}
 
-	// search width and height
-	$search = 'style="width:';
-	$pos    = strpos( $output, $search );
-	if ( $pos === false ) {
-		$search = 'style="height:';
-		$pos    = strpos( $output, $search );
+	$processor  = new WP_HTML_Tag_Processor( $output );
+	$this_style = '';
+	while ( $processor->next_tag( array( 'class_name' => 'wpgpxmaps' ) ) ) {
+		while ( $processor->next_tag( array( 'tag_name' => 'div' ) ) ) {
+			if ( $this_style === '' ) {
+				$style = $processor->get_attribute( 'style' );
+				if ( is_string( $style ) ) {
+					$this_style = $style;
+				}
+			}
+		}
 	}
-	$style  = substr( $output, $pos - strlen( $output ) );
-	$search = 'position:relative';
-	$pos    = strpos( $style, $search );
-	if ( $pos === false ) {
-		$search = '"></div>';
-		$pos    = strpos( $style, $search );
-	}
-	$style  = substr( $style, 0, $pos );
-	$output = '<div class="leafext-dsgvo" ' . $style .
-		' background: linear-gradient(' . esc_attr( $settings['color'] ) . ',' . esc_attr( $settings['color'] ) . '), url(' . esc_url( $settings['mapurl'] ) . ');" ><div style="width: 70%; max-height: 100%;">'
+	// var_dump($this_style);
+	$output = '<div class="leafext-dsgvo" style="' . esc_attr( $this_style ) .
+		'; background: linear-gradient(' . esc_attr( $settings['color'] ) . ',' .
+		esc_attr( $settings['color'] ) . '), url(' . esc_url( $settings['mapurl'] ) .
+		');" ><div style="width: 70%; max-height: 100%;">'
 		. ( $form ? $formbegin_safe . wp_kses_post( $formtext ) . $formend_safe : '' ) . '</div></div>';
 	return $output;
 }

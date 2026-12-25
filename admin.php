@@ -8,7 +8,7 @@
 // Direktzugriff auf diese Datei verhindern.
 defined( 'ABSPATH' ) || die();
 
-if ( is_plugin_active( 'leaflet-map/leaflet-map.php' ) ) {
+if ( leafext_plugin_active( 'leaflet-map' ) ) {
 	// Add menu page
 	function leafext_dsgvo_add_page() {
 		// Add Submenu
@@ -23,7 +23,7 @@ if ( is_plugin_active( 'leaflet-map/leaflet-map.php' ) ) {
 	}
 	add_action( 'admin_menu', 'leafext_dsgvo_add_page', 90 );
 
-} elseif ( is_plugin_active( 'wp-gpx-maps/wp-gpx-maps.php' ) ) {
+} elseif ( leafext_plugin_active( 'wp-gpx-maps' ) ) {
 	// Admin Menu
 	function leafext_sgpx_add_sub_page() {
 		add_submenu_page(

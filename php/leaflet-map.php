@@ -78,7 +78,7 @@ add_action( 'init', 'leafext_setcookie' );
 add_filter(
 	'pre_do_shortcode_tag',
 	function ( $output, $shortcode ) {
-		if ( 'leaflet-map' === $shortcode ) {
+		if ( 'leaflet-map' === $shortcode || 'sgpx' === $shortcode ) {
 			global $leafext_cookie_mapid;
 			if ( ! isset( $leafext_cookie_mapid ) ) {
 				$leafext_cookie_mapid = 1;
@@ -145,12 +145,21 @@ function leafext_query_cookie( $output, $tag ) {
 				$output = leafext_sgpx_form( $output );
 			}
 		} else {
-			$output = preg_replace( array( '/\n/', '/\r/', '/\r\n/' ), '', $output );
-			$output = preg_replace( '/<script>.*<\/script>/', '', $output );
-			$output = str_replace( '"></div>', '', $output );
-			$output = str_replace( 'leaflet-map WPLeafletMap', 'leafext-dsgvo', $output );
-			$output = $output .
-			' background: linear-gradient(' . esc_attr( $settings['color'] ) . ',' . esc_attr( $settings['color'] ) . '), url(' . esc_url( $settings['mapurl'] ) . ');" ><div style="width: 70%; max-height: 100%;">'
+			$processor  = new WP_HTML_Tag_Processor( $output );
+			$this_style = '';
+			while ( $processor->next_tag( array( 'class_name' => 'WPLeafletMap' ) ) ) {
+				if ( $this_style === '' ) {
+					$style = $processor->get_attribute( 'style' );
+					if ( is_string( $style ) ) {
+						$this_style = $style;
+					}
+				}
+			}
+			$output = '<div class="leafext-dsgvo" style="' .
+			esc_attr( $this_style ) .
+			'; background: linear-gradient(' . esc_attr( $settings['color'] ) . ',' .
+			esc_attr( $settings['color'] ) . '), url(' . esc_url( $settings['mapurl'] )
+			. ');" ><div style="width: 70%; max-height: 100%;">'
 			. ( $form ? $formbegin_safe . wp_kses_post( $formtext ) . $formend_safe : '' ) . '</div></div>';
 		}
 	}
