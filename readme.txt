@@ -3,7 +3,7 @@
 Contributors: hupe13
 Tags: dsgvo, gdpr, leaflet
 Tested up to: 7.2
-Stable tag: 261225
+Stable tag: 261228
 Requires at least: 6.2
 Requires PHP: 8.2
 License: GPLv2 or later

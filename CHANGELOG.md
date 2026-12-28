@@ -1,4 +1,4 @@
-### 26122x / Plugins WordPress Version 4.3
+### 261228 / Plugins WordPress Version 4.3
 
 * fixed XSS render_block wp-gpx-maps/map
 * some improvements

@@ -4,7 +4,7 @@
  * Description:       Respect the DSGVO / GDPR when you use Leaflet Map or WP GPX Maps.
  * Plugin URI:        https://leafext.de/en/
  * Update URI:        https://github.com/hupe13/dsgvo-leaflet-map-github
- * Version:           261225
+ * Version:           261228
  * Requires PHP:      8.2
  * Author:            hupe13
  * Author URI:        https://leafext.de/en/
